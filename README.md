@@ -2,7 +2,31 @@
 
 `madpie` is a local task manager. It stores tasks in one SQLite database and needs no running service.
 
-Release archives target x86-64 and ARM64 on Linux (glibc), macOS, and Windows. Once a release is published, install the prebuilt CLI with `mise use -g packslip:github.com/46ki75/madpie`, download an archive from [GitHub Releases](https://github.com/46ki75/madpie/releases), or build it from crates.io with `cargo install --locked madpie`. From a checkout, use `cargo install --locked --path crates/madpie` or run `cargo run --locked -- <COMMAND>` without installing.
+## Installation
+
+### With mise
+
+Install the signed prebuilt binary with [mise](https://mise.jdx.dev/):
+
+```sh
+mise use -g packslip:github.com/46ki75/madpie
+```
+
+New releases may be held back by mise's [minimum release age](https://mise.jdx.dev/security.html#minimum-release-age).
+
+### With Cargo
+
+Build and install from [crates.io](https://crates.io/crates/madpie):
+
+```sh
+cargo install --locked madpie
+```
+
+### Manual download
+
+Download and extract an archive from [GitHub Releases](https://github.com/46ki75/madpie/releases). Prebuilt binaries are available for x86-64 and ARM64 on Linux (glibc), macOS, and Windows.
+
+## Quick start
 
 ```sh
 madpie add "Renew passport"                     # prints the new ID (1 in an empty database)
@@ -57,3 +81,5 @@ The CLI creates missing parent directories and runs pending migrations on open. 
 ## Development
 
 `crates/madpie` contains the clap CLI. `crates/madpie-core` owns the task operations, SeaORM entities, and versioned migrations. Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes.
+
+From a checkout, use `cargo install --locked --path crates/madpie` to install your build or `cargo run --locked -- <COMMAND>` to run it without installing.
