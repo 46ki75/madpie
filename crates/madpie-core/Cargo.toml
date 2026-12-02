@@ -6,11 +6,11 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
-chrono = "0.4"
-sea-orm = { version = "2", default-features = false, features = ["macros", "runtime-tokio", "sqlx-sqlite", "with-chrono", "sqlite-use-returning-for-3_35"] }
-sea-orm-migration = { version = "2", default-features = false, features = ["sqlx-sqlite", "runtime-tokio"] }
-strum = { version = "0.28", features = ["derive"] }
-thiserror = "2"
+chrono.workspace = true
+sea-orm = { workspace = true, features = ["macros", "runtime-tokio", "sqlx-sqlite", "with-chrono", "sqlite-use-returning-for-3_35"] }
+sea-orm-migration = { workspace = true, features = ["sqlx-sqlite", "runtime-tokio"] }
+strum = { workspace = true, features = ["derive"] }
+thiserror.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
