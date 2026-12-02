@@ -17,6 +17,24 @@ New tasks start in `inbox` with `unset` priority. Use `list --all` for every tas
 
 A deadline is optional. Pass `--due 2028-02-29` for a calendar date or `--due 2028-02-29T17:00:00-05:00` for an instant (displayed in UTC). Edits leave omitted fields alone; use `--clear-due` or `--clear-description` to remove a value.
 
+## Editing and exchanging Markdown
+
+Use `madpie edit 1 --editor` (`-e`) to edit just the description. Madpie opens a temporary `.md` file in `$VISUAL`, falling back to `$EDITOR`. Set one to an editor that waits until the file is closed, for example `VISUAL="code --wait"` or `EDITOR=nvim`. Editor arguments and quoted paths are supported. A failed editor saves nothing; an unchanged draft leaves the description alone. Emptying the draft clears the description.
+
+To exchange a whole task, use YAML frontmatter for its fields and Markdown for the description:
+
+```markdown
+---
+title: Review the release notes
+status: in-progress
+priority: high
+due: "2028-02-29"
+---
+Check the **installation instructions**.
+```
+
+`madpie export 1 > task.md` writes that format. `madpie import task.md` (or `madpie import -` for stdin) always creates a **new task**; no database ID travels with the file. Only `title` is required. The body starts immediately after the closing `---` line, and its whitespace is preserved.
+
 ## List output
 
 In a terminal, `madpie list` shows a borderless table that wraps long titles to fit the window. Color highlights `blocked` statuses, `urgent` priorities, and overdue deadlines on unresolved tasks. `madpie list --color never` keeps the table without highlighting; setting `NO_COLOR=1` also disables automatic color.

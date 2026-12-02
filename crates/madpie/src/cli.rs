@@ -7,7 +7,7 @@ use anyhow::Result;
 use clap::{Args, ColorChoice, Parser, Subcommand};
 use madpie_core::{Deadline, ListFilter, NewTask, Priority, Status, TaskPatch, TaskStore};
 
-use crate::list;
+use crate::{editor, list, markdown};
 
 #[derive(Parser)]
 #[command(version, about = "Manage tasks in a local SQLite database")]
@@ -40,6 +40,16 @@ pub(crate) enum Command {
         /// Remove the description.
         #[arg(long, conflicts_with = "description")]
         clear_description: bool,
+        /// Edit the Markdown description in VISUAL or EDITOR.
+        #[arg(short = 'e', long, conflicts_with_all = ["description", "clear_description"])]
+        editor: bool,
+    },
+    /// Write one task as Markdown with YAML frontmatter to stdout.
+    Export { id: i64 },
+    /// Create a new task from Markdown with YAML frontmatter.
+    Import {
+        /// Path to the Markdown file, or '-' to read from standard input (stdin).
+        file: PathBuf,
     },
     /// Show all fields of one task.
     Show { id: i64 },
@@ -98,7 +108,28 @@ impl Command {
                 fields,
                 clear_due,
                 clear_description,
+                editor,
             } => {
+                let description = if editor {
+                    let original = store.get(id).await?.description;
+                    let edited = editor::edit(original.as_deref().unwrap_or(""))?;
+                    if edited.is_none()
+                        && title.is_none()
+                        && fields.priority.is_none()
+                        && fields.status.is_none()
+                        && fields.due.is_none()
+                        && !clear_due
+                    {
+                        writeln!(stdout.lock(), "Task {id} unchanged")?;
+                        return Ok(());
+                    }
+                    edited.map(|body| (!body.is_empty()).then_some(body))
+                } else {
+                    fields
+                        .description
+                        .map(Some)
+                        .or(clear_description.then_some(None))
+                };
                 store
                     .edit(
                         id,
@@ -107,14 +138,19 @@ impl Command {
                             priority: fields.priority,
                             status: fields.status,
                             due: fields.due.map(Some).or(clear_due.then_some(None)),
-                            description: fields
-                                .description
-                                .map(Some)
-                                .or(clear_description.then_some(None)),
+                            description,
                         },
                     )
                     .await?;
                 writeln!(stdout.lock(), "Updated task {id}")?;
+            }
+            Self::Export { id } => {
+                let document = markdown::export(&store.get(id).await?)?;
+                stdout.lock().write_all(document.as_bytes())?;
+            }
+            Self::Import { file } => {
+                let task = store.add(markdown::read_task(&file)?).await?;
+                writeln!(stdout.lock(), "Added task {}", task.id)?;
             }
             Self::Show { id } => {
                 let task = store.get(id).await?;

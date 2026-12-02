@@ -348,6 +348,120 @@ fn only_unresolved_deadlines_are_highlighted_as_overdue() {
 }
 
 #[test]
+fn markdown_round_trip_creates_tasks_and_preserves_the_body() {
+    let cli = Sandbox::new();
+    let file = cli.path().join("task.md");
+    let body = "\n# Résumé\r\n\r\n---\r\n**no trailing newline**";
+    fs::write(&file, format!("---\r\ntitle: 'Docs: review'\r\nstatus: in-progress\r\npriority: urgent\r\ndue: '2032-02-29T19:00:00-05:00'\r\n---\r\n{body}")).expect("write document");
+    ok(cli.with_db().arg("import").arg(&file));
+    let exported = ok(cli.with_db().args(["export", "1"]));
+    assert!(exported.starts_with("---\n") && exported.ends_with(body));
+    fs::write(&file, &exported).expect("write exported document");
+    ok(cli
+        .with_db()
+        .args(["import", "-"])
+        .stdin(fs::File::open(&file).expect("open document")));
+    assert_eq!(ok(cli.with_db().args(["export", "2"])), exported);
+    contains(
+        &ok(cli.with_db().args(["show", "2"])),
+        &[
+            "Docs: review",
+            "in-progress",
+            "urgent",
+            "2032-03-01T00:00:00Z",
+            body,
+        ],
+    );
+}
+
+#[test]
+fn editor_errors_do_not_apply_any_part_of_the_edit() {
+    let cli = Sandbox::new();
+    ok(cli
+        .with_db()
+        .args(["add", "Original", "--description", "some notes"]));
+    let before = ok(cli.with_db().args(["show", "1"]));
+    contains(
+        &error(
+            cli.with_db()
+                .args(["edit", "1", "--editor", "--title", "Changed"]),
+        ),
+        &["VISUAL", "EDITOR"],
+    );
+    for other in [&["--description", "oops"][..], &["--clear-description"]] {
+        let diagnostic = error(cli.with_db().args(["edit", "1", "--editor"]).args(other));
+        contains(&diagnostic, &["--editor", other[0]]);
+    }
+    assert_eq!(ok(cli.with_db().args(["show", "1"])), before);
+}
+
+#[cfg(unix)]
+#[test]
+fn editor_edits_raw_markdown_and_supports_save_by_rename() {
+    use std::os::unix::fs::PermissionsExt;
+    let cli = Sandbox::new();
+    ok(cli.with_db().args([
+        "add",
+        "Original",
+        "--description",
+        "old notes",
+        "--status",
+        "blocked",
+    ]));
+    let script = cli.path().join("my editor");
+    fs::write(
+        &script,
+        r#"#!/bin/sh
+set -eu
+case "$2" in *.md) ;; *) exit 1 ;; esac
+case "$1" in
+  save) test "$(/bin/cat "$2")" = 'old notes'
+    "$MADPIE_BIN" edit 1 --priority high >/dev/null
+    printf '%s' '---
+status: done
+---
+**new notes**' > "$2.new"; /bin/mv "$2.new" "$2" ;;
+  cancel) echo broken > "$2"; exit 7 ;;
+  unchanged) : ;;
+  clear) : > "$2" ;;
+  *) exit 1 ;;
+esac
+"#,
+    )
+    .expect("write editor");
+    fs::set_permissions(&script, fs::Permissions::from_mode(0o700))
+        .expect("make editor executable");
+    let editor = |mode| format!("\"{}\" {mode}", script.display());
+    let edit = |mode| {
+        let mut cmd = cli.with_db();
+        cmd.args(["edit", "1", "--editor"])
+            .env("MADPIE_BIN", env!("CARGO_BIN_EXE_madpie"))
+            .env("MADPIE_DB", cli.db_path())
+            .env("VISUAL", editor(mode))
+            .env("EDITOR", "missing-editor");
+        cmd
+    };
+    ok(&mut edit("save"));
+    let changed = ok(cli.with_db().args(["show", "1"]));
+    contains(
+        &changed,
+        &[
+            "Status: blocked",
+            "Priority: high",
+            "Description: ---\nstatus: done\n---\n**new notes**",
+        ],
+    );
+    error(edit("cancel").args(["--title", "Lost title"]));
+    ok(&mut edit("unchanged"));
+    assert_eq!(ok(cli.with_db().args(["show", "1"])), changed);
+    ok(cli
+        .with_db()
+        .args(["edit", "1", "--editor"])
+        .env("EDITOR", editor("clear")));
+    assert!(!ok(cli.with_db().args(["show", "1"])).contains("new notes"));
+}
+
+#[test]
 fn enabling_trace_logging_does_not_change_stdout() {
     let cli = Sandbox::new();
     ok(cli.with_db().args(["add", "Send agenda"]));
