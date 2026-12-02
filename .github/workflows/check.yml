@@ -24,3 +24,5 @@ jobs:
           version: "2026.9.9"
       - run: rustup toolchain install --no-self-update
       - run: mise run check
+      - if: runner.os == 'Linux'
+        run: mise run check:release

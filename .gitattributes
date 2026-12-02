@@ -1,0 +1,2 @@
+# Package identical source text when publishing from Windows or Unix.
+* text=auto eol=lf

@@ -7,7 +7,12 @@ resolver = "3"
 version = "0.0.1"
 edition = "2024"
 rust-version = "1.98"
-publish = false
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/46ki75/madpie"
+readme = "README.md"
+publish = ["crates-io"]
+# Cargo packages member directories; keep their license copies in sync with the root.
+include = ["/src", "/tests", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
 
 [workspace.dependencies]
 anstream = "1"
@@ -17,7 +22,7 @@ chrono = "0.4"
 clap = "4"
 comfy-table = "8"
 dirs = "6"
-madpie-core = { path = "crates/madpie-core" }
+madpie-core = { version = "0.0.1", path = "crates/madpie-core" }
 sea-orm = { version = "2", default-features = false }
 sea-orm-migration = { version = "2", default-features = false }
 serde = "1"

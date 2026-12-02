@@ -2,7 +2,7 @@
 
 `madpie` is a local task manager. It stores tasks in one SQLite database and needs no running service.
 
-Install the CLI from the repository root with `cargo install --locked --path crates/madpie`, or run it without installing using `cargo run --locked -- <COMMAND>`.
+Once a release is published, install the prebuilt CLI with `mise use -g packslip:github.com/46ki75/madpie`, download an archive from [GitHub Releases](https://github.com/46ki75/madpie/releases), or build it from crates.io with `cargo install --locked madpie`. From a checkout, use `cargo install --locked --path crates/madpie` or run `cargo run --locked -- <COMMAND>` without installing.
 
 ```sh
 madpie add "Renew passport"                     # prints the new ID (1 in an empty database)
@@ -49,6 +49,10 @@ Piping or redirecting the list keeps the original tab-separated format, includin
 - **Windows:** `madpie\data\tasks.sqlite3` inside the user's Local AppData folder (normally `%LOCALAPPDATA%`).
 
 The CLI creates missing parent directories and runs pending migrations on open. Task output goes to stdout; errors and optional tracing (`RUST_LOG=madpie=debug`) go to stderr.
+
+## License
+
+`madpie` and `madpie-core` are available under either the [MIT license](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE), at your option. Binary release archives include separate notices for their dependencies.
 
 ## Development
 

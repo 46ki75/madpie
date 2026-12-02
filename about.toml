@@ -1,0 +1,8 @@
+# Prefer MIT where a crate offers a choice; its license normally carries
+# the package's copyright instead of Apache-2.0's generic appendix.
+accepted = ["MIT", "Apache-2.0", "Unicode-3.0", "Zlib"]
+ignore-dev-dependencies = true
+private = { ignore = true }
+
+[option-ext]
+accepted = ["MPL-2.0"]

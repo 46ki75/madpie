@@ -3,6 +3,11 @@ min_version = "2026.9.9"
 [tools]
 "aqua:nextest-rs/nextest/cargo-nextest" = "0.9.145"
 "aqua:evilmartians/lefthook" = "2.1.14"
+# Newer cargo-deny releases do not ship Intel macOS binaries.
+"aqua:EmbarkStudios/cargo-deny" = "0.20.2"
+"github:EmbarkStudios/cargo-about" = { version = "0.9.3", os = ["linux", "macos/arm64", "windows"] }
+# No Intel macOS binary is available; the source build needs the non-default CLI feature.
+"cargo:cargo-about" = { version = "0.9.3", features = ["cli"], os = ["macos/x64"] }
 
 [tool_config]
 locked = true
@@ -30,6 +35,10 @@ run = [
   "cargo test --locked --workspace --doc",
 ]
 
+[tasks.licenses]
+description = "Check license policy for the workspace and its dependencies"
+run = "cargo deny --locked --workspace check licenses"
+
 [tasks."check:quick"]
 description = "Check formatting and compile all targets without running tests"
 depends = ["fmt-check"]
@@ -37,4 +46,10 @@ run = "cargo check --locked --workspace --all-targets"
 
 [tasks.check]
 description = "Run the full workspace gate used by CI"
-run = [{ task = "fmt-check" }, { task = "lint" }, { task = "test" }]
+run = [{ task = "fmt-check" }, { task = "lint" }, { task = "test" }, { task = "licenses" }]
+
+[tasks."check:release"]
+description = "Dry-run release packaging without uploading crates"
+run = "python3 scripts/check-release.py"
+run_windows = "python scripts/check-release.py"
+raw_args = true

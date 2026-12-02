@@ -1,0 +1,10 @@
+[
+{{#each licenses}}
+  {
+    "id": {{{json id}}},
+    "text": {{{json text}}},
+    "from_file": {{#if source_path}}true{{else}}false{{/if}},
+    "packages": [{{#each used_by}}{{{json crate.id}}}{{#unless @last}}, {{/unless}}{{/each}}]
+  }{{#unless @last}},{{/unless}}
+{{/each}}
+]

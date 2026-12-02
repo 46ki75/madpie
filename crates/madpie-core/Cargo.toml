@@ -3,7 +3,13 @@ name = "madpie-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+description = "Task types and SQLite storage for the madpie task manager."
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
 publish.workspace = true
+include.workspace = true
+keywords = ["tasks", "sqlite"]
 
 [dependencies]
 chrono.workspace = true
