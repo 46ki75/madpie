@@ -21,7 +21,7 @@ anyhow = "1"
 chrono = "0.4"
 clap = "4"
 comfy-table = "8"
-dirs = "6"
+dirs = "7"
 madpie-core = { version = "0.0.2", path = "crates/madpie-core" }
 sea-orm = { version = "2", default-features = false }
 sea-orm-migration = { version = "2", default-features = false }
