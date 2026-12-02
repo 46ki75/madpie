@@ -1,0 +1,40 @@
+min_version = "2026.9.9"
+
+[tools]
+"aqua:nextest-rs/nextest/cargo-nextest" = "0.9.145"
+"aqua:evilmartians/lefthook" = "2.1.14"
+
+[tool_config]
+locked = true
+
+[settings]
+auto_install = false
+disable_tools = ["rust"]
+
+[tasks.fmt]
+description = "Format the Rust workspace"
+run = "cargo fmt --all"
+
+[tasks.fmt-check]
+description = "Check Rust formatting without changing files"
+run = "cargo fmt --all -- --check"
+
+[tasks.lint]
+description = "Run Clippy on all workspace targets"
+run = "cargo clippy --locked --workspace --all-targets -- -D warnings"
+
+[tasks.test]
+description = "Run workspace tests and library doctests"
+run = [
+  "cargo nextest run --locked --workspace",
+  "cargo test --locked --workspace --doc",
+]
+
+[tasks."check:quick"]
+description = "Check formatting and compile all targets without running tests"
+depends = ["fmt-check"]
+run = "cargo check --locked --workspace --all-targets"
+
+[tasks.check]
+description = "Run the full workspace gate used by CI"
+run = [{ task = "fmt-check" }, { task = "lint" }, { task = "test" }]

@@ -1,0 +1,12 @@
+lefthook: mise exec -- lefthook
+no_auto_install: true
+output: [summary, success, failure, skips]
+
+commit-msg:
+  skip: [merge, rebase]
+  jobs:
+    - name: commit-subject
+      run: >-
+        head -n 1 -- '{1}' |
+        grep -Eq '^((fixup|squash|amend)! )?(feat|fix|chore|test|refactor|docs)!?: [^[:space:]]'
+      fail_text: 'Use type[!]: summary (for example, fix: handle missing input).'
