@@ -2,7 +2,7 @@
 
 `madpie` is a local task manager. It stores tasks in one SQLite database and needs no running service.
 
-Once a release is published, install the prebuilt CLI with `mise use -g packslip:github.com/46ki75/madpie`, download an archive from [GitHub Releases](https://github.com/46ki75/madpie/releases), or build it from crates.io with `cargo install --locked madpie`. From a checkout, use `cargo install --locked --path crates/madpie` or run `cargo run --locked -- <COMMAND>` without installing.
+Release archives target x86-64 and ARM64 on Linux (glibc), macOS, and Windows. Once a release is published, install the prebuilt CLI with `mise use -g packslip:github.com/46ki75/madpie`, download an archive from [GitHub Releases](https://github.com/46ki75/madpie/releases), or build it from crates.io with `cargo install --locked madpie`. From a checkout, use `cargo install --locked --path crates/madpie` or run `cargo run --locked -- <COMMAND>` without installing.
 
 ```sh
 madpie add "Renew passport"                     # prints the new ID (1 in an empty database)

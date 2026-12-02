@@ -39,8 +39,8 @@ clean release commit:
 
 1. Run `mise run --silent check` and `mise run --silent check:release -- --tag vX.Y.Z`.
 2. Rehearse on GitHub with `gh workflow run release.yml --ref main`. A manual run
-   tests and builds archives for Linux x86-64 (GNU), macOS ARM64, and Windows
-   x86-64 (MSVC), but never signs or publishes. Download the workflow artifacts
+   builds and smoke-tests six archives: x86-64 and ARM64 for each of Linux (GNU),
+   macOS, and Windows (MSVC). It never signs or publishes. Download the workflow artifacts
    and review `THIRD-PARTY-NOTICES.txt` in each archive, including the bundled
    SQLite notice and the exact source location for MPL-covered code. To rehearse
    one target locally, install the pinned `cargo-about` with mise and run
