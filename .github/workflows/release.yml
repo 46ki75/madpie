@@ -75,6 +75,7 @@ jobs:
         with:
           name: archive-${{ matrix.target }}
           path: dist/madpie-*
+          retention-days: 1
           if-no-files-found: error
 
   sign:
@@ -101,6 +102,7 @@ jobs:
         with:
           name: signed-packslip
           path: ${{ steps.packslip.outputs.bundle }}
+          retention-days: 1
           if-no-files-found: error
 
   crates:

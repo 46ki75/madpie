@@ -40,10 +40,11 @@ clean release commit:
 1. Run `mise run --silent check` and `mise run --silent check:release -- --tag vX.Y.Z`.
 2. Rehearse on GitHub with `gh workflow run release.yml --ref main`. A manual run
    builds and smoke-tests six archives: x86-64 and ARM64 for each of Linux (GNU),
-   macOS, and Windows (MSVC). It never signs or publishes. Download the workflow artifacts
-   and review `THIRD-PARTY-NOTICES.txt` in each archive, including the bundled
-   SQLite notice and the exact source location for MPL-covered code. To rehearse
-   one target locally, install the pinned `cargo-about` with mise and run
+   macOS, and Windows (MSVC). It never signs or publishes. Download the workflow
+   artifacts before they expire after one day. Review `THIRD-PARTY-NOTICES.txt`
+   in each archive, including the bundled SQLite notice and the exact source
+   location for MPL-covered code. To rehearse one target locally, install the
+   pinned `cargo-about` with mise and run
    `mise exec -- python3 scripts/package-release.py X.Y.Z TARGET` on that host.
 3. **First release only (`0.0.1`):** Authenticate locally to crates.io using a
    short-lived API token allowed to publish both new crates. Run
@@ -63,6 +64,8 @@ and smoke-runs each packaged binary, and signs the finished archives with
 packslip. For `v0.0.1` it compares the source packages against the manually
 published copies; for later tags Cargo publishes the workspace in dependency
 order. It then uploads the archives and `packslip.sigstore.json` to a draft and
-publishes the GitHub Release. If a GitHub asset upload fails, rerun the failed
-job rather than retagging or republishing a crate. Verify the published install with
+publishes the GitHub Release. Published release assets are not subject to the
+workflow's one-day artifact retention. If a release asset upload fails, rerun
+the failed job before the workflow artifacts expire rather than retagging or
+republishing a crate. Verify the published install with
 `mise exec packslip:github.com/46ki75/madpie@X.Y.Z -- madpie --version`.
