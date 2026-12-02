@@ -10,9 +10,12 @@ rust-version = "1.98"
 publish = false
 
 [workspace.dependencies]
+anstream = "1"
+anstyle = "1"
 anyhow = "1"
 chrono = "0.4"
 clap = "4"
+comfy-table = "8"
 dirs = "6"
 madpie-core = { path = "crates/madpie-core" }
 sea-orm = { version = "2", default-features = false }

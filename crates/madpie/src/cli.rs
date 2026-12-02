@@ -4,8 +4,10 @@ use std::{
 };
 
 use anyhow::Result;
-use clap::{Args, Parser, Subcommand};
-use madpie_core::{Deadline, ListFilter, NewTask, Priority, Status, Task, TaskPatch, TaskStore};
+use clap::{Args, ColorChoice, Parser, Subcommand};
+use madpie_core::{Deadline, ListFilter, NewTask, Priority, Status, TaskPatch, TaskStore};
+
+use crate::list;
 
 #[derive(Parser)]
 #[command(version, about = "Manage tasks in a local SQLite database")]
@@ -49,6 +51,9 @@ pub(crate) enum Command {
         /// Show only canceled, duplicate, or completed tasks.
         #[arg(long, conflicts_with = "status")]
         resolved: bool,
+        /// Highlight blocked tasks, urgent priorities, and overdue deadlines (auto respects NO_COLOR).
+        #[arg(long, value_enum, default_value_t = ColorChoice::Auto)]
+        color: ColorChoice,
         /// Show only tasks with this exact status.
         #[arg(long)]
         status: Option<Status>,
@@ -120,7 +125,7 @@ impl Command {
                     task.title,
                     task.status,
                     task.priority,
-                    due_label(&task),
+                    list::due_label(task.due),
                     task.description.as_deref().unwrap_or("")
                 )?;
             }
@@ -128,6 +133,7 @@ impl Command {
                 all,
                 resolved,
                 status,
+                color,
             } => {
                 let filter = match status {
                     Some(status) => ListFilter::Status(status),
@@ -136,27 +142,9 @@ impl Command {
                     None => ListFilter::Unresolved,
                 };
                 let tasks = store.list(filter).await?;
-                let mut out = stdout.lock();
-                writeln!(out, "ID\tSTATUS\tPRIORITY\tDUE\tTITLE")?;
-                for task in tasks {
-                    writeln!(
-                        out,
-                        "{}\t{}\t{}\t{}\t{}",
-                        task.id,
-                        task.status,
-                        task.priority,
-                        due_label(&task),
-                        task.title.replace(['\t', '\n', '\r'], " ")
-                    )?;
-                }
+                list::print(&tasks, color)?;
             }
         }
         Ok(())
     }
-}
-
-fn due_label(task: &Task) -> String {
-    task.due
-        .map(|value| value.to_string())
-        .unwrap_or_else(|| "-".into())
 }

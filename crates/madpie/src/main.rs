@@ -1,6 +1,7 @@
 //! Command-line interface for madpie.
 
 mod cli;
+mod list;
 mod path;
 
 use anyhow::{Context, Result};

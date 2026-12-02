@@ -298,6 +298,56 @@ fn unix_default_db_uses_only_absolute_xdg_data_home() {
 }
 
 #[test]
+fn piped_list_preserves_tsv_and_only_colors_on_request() {
+    let cli = Sandbox::new();
+    ok(cli.with_db().args([
+        "add",
+        "Review\tthis\ntask",
+        "--status",
+        "blocked",
+        "--priority",
+        "urgent",
+    ]));
+    let expected = "ID\tSTATUS\tPRIORITY\tDUE\tTITLE\n1\tblocked\turgent\t-\tReview this task\n";
+    assert_eq!(ok(cli.with_db().arg("list")), expected);
+    assert_eq!(
+        ok(cli.with_db().args(["list", "--color", "never"])),
+        expected
+    );
+    let forced = ok(cli
+        .with_db()
+        .env("NO_COLOR", "1")
+        .args(["list", "--color", "always"]));
+    assert!(forced.contains("\x1b["));
+    assert!(forced.ends_with("\t-\tReview this task\n"));
+}
+
+#[test]
+fn only_unresolved_deadlines_are_highlighted_as_overdue() {
+    let cli = Sandbox::new();
+    ok(cli
+        .with_db()
+        .args(["add", "Open task", "--due", "2000-01-01"]));
+    ok(cli.with_db().args([
+        "add",
+        "Closed task",
+        "--due",
+        "2000-01-01",
+        "--status",
+        "done",
+    ]));
+    let output = ok(cli.with_db().args(["list", "--all", "--color", "always"]));
+    let due_fields: Vec<_> = output
+        .lines()
+        .skip(1)
+        .filter_map(|row| row.split('\t').nth(3))
+        .collect();
+    assert_eq!(due_fields.len(), 2);
+    assert!(due_fields[0].contains("\x1b[") && due_fields[0].contains("2000-01-01"));
+    assert_eq!(due_fields[1], "2000-01-01");
+}
+
+#[test]
 fn enabling_trace_logging_does_not_change_stdout() {
     let cli = Sandbox::new();
     ok(cli.with_db().args(["add", "Send agenda"]));

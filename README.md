@@ -17,6 +17,12 @@ New tasks start in `inbox` with `unset` priority. Use `list --all` for every tas
 
 A deadline is optional. Pass `--due 2028-02-29` for a calendar date or `--due 2028-02-29T17:00:00-05:00` for an instant (displayed in UTC). Edits leave omitted fields alone; use `--clear-due` or `--clear-description` to remove a value.
 
+## List output
+
+In a terminal, `madpie list` shows a borderless table that wraps long titles to fit the window. Color highlights `blocked` statuses, `urgent` priorities, and overdue deadlines on unresolved tasks. `madpie list --color never` keeps the table without highlighting; setting `NO_COLOR=1` also disables automatic color.
+
+Piping or redirecting the list keeps the original tab-separated format, including its header: `madpie list --all > tasks.tsv`. Use `--color always` only if you want ANSI color codes even in redirected output.
+
 ## Database location
 
 `--db <PATH>` overrides `MADPIE_DB`. Both name a **database file**, not a directory. If neither is set, madpie uses:
